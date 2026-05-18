@@ -29,7 +29,14 @@ https://updates.axuryn.de/axuryn-studio/Axuryn-Studio-<version>-x64-Setup.exe.bl
 /opt/axuryn-update-server
 ```
 
-5. If you do not know the existing Caddy container name or Docker network, use the helper script on the VPS:
+5. Deploy this repository through Hostinger or start it manually once. The compose project creates the shared `caddy_proxy` network automatically:
+
+```bash
+cd /opt/axuryn-update-server
+docker compose up -d
+```
+
+6. Connect the existing public Caddy container to the `caddy_proxy` network. If you do not know the existing Caddy container name, use the helper script on the VPS:
 
 ```bash
 cd /opt/axuryn-update-server
@@ -37,7 +44,7 @@ chmod +x ./scripts/setup-behind-existing-caddy.sh
 ./scripts/setup-behind-existing-caddy.sh
 ```
 
-The script searches for a running Caddy container, reuses its Docker network, writes `.env`, starts `axuryn-update-server`, and prints the Caddy snippet you need to add to the existing Caddy configuration. If multiple Caddy-like containers exist, run `docker ps` and pass the right container name manually:
+The script searches for a running Caddy container, writes `.env`, starts `axuryn-update-server` if needed, connects the public Caddy container to the shared network, and prints the Caddy snippet you need to add to the existing Caddy configuration. If multiple Caddy-like containers exist, run `docker ps` and pass the right container name manually:
 
 ```bash
 ./scripts/setup-behind-existing-caddy.sh <existing-caddy-container-name>
@@ -49,16 +56,15 @@ If you already know the network, you can pass both values:
 ./scripts/setup-behind-existing-caddy.sh <existing-caddy-container-name> <docker-network-name>
 ```
 
-Manual alternative: create a shared Docker network and attach the existing public Caddy container to it. Replace `existing-caddy-container` with the actual container name:
+Manual alternative: attach the existing public Caddy container to the network created by this compose project. Replace `existing-caddy-container` with the actual container name:
 
 ```bash
-docker network create caddy_proxy || true
 docker network connect caddy_proxy existing-caddy-container || true
 ```
 
-If your existing Caddy setup already uses another shared network, copy `.env.example` to `.env` and set `CADDY_NETWORK` to that network name.
+If your existing Caddy setup must use another shared network name, copy `.env.example` to `.env`, set `CADDY_NETWORK` to that network name, and redeploy this compose project.
 
-6. Add this site block to the existing public Caddy configuration, for example the Caddyfile used by the Spyline stack:
+7. Add this site block to the existing public Caddy configuration, for example the Caddyfile used by the Spyline stack:
 
 ```caddyfile
 updates.axuryn.de {
@@ -69,7 +75,7 @@ updates.axuryn.de {
 
 The same snippet is also stored in `existing-caddy-snippet.Caddyfile`.
 
-7. If you did not use the helper script, start the internal Axuryn update artifact service manually:
+8. If you did not use Hostinger or the helper script, start the internal Axuryn update artifact service manually:
 
 ```bash
 cd /opt/axuryn-update-server
@@ -78,7 +84,7 @@ docker compose up -d
 
 The Axuryn update container does not bind public ports. It exposes `8080` to the shared Docker network and binds `127.0.0.1:8088` only for local VPS debugging. The existing public Caddy container handles HTTPS certificates for `updates.axuryn.de` and proxies requests to `axuryn-update-server:8080`.
 
-8. Reload the existing public Caddy container after changing its config. The command depends on how that Caddy container is managed, for example:
+9. Reload the existing public Caddy container after changing its config. The command depends on how that Caddy container is managed, for example:
 
 ```bash
 docker exec existing-caddy-container caddy reload --config /etc/caddy/Caddyfile

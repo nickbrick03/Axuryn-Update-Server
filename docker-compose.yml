@@ -17,7 +17,6 @@ services:
 
 networks:
   caddy_proxy:
-    external: true
     name: ${CADDY_NETWORK:-caddy_proxy}
 
 volumes:

@@ -47,8 +47,6 @@ fi
 
 if [ -z "$CADDY_NETWORK" ]; then
     CADDY_NETWORK="caddy_proxy"
-    docker network create "$CADDY_NETWORK" >/dev/null 2>&1 || true
-    docker network connect "$CADDY_NETWORK" "$CADDY_CONTAINER" >/dev/null 2>&1 || true
 fi
 
 cat > .env <<EOF
@@ -56,6 +54,7 @@ CADDY_NETWORK=$CADDY_NETWORK
 EOF
 
 docker compose up -d
+docker network connect "$CADDY_NETWORK" "$CADDY_CONTAINER" >/dev/null 2>&1 || true
 
 cat <<EOF
 

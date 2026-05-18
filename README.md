@@ -29,7 +29,7 @@ https://updates.axuryn.de/axuryn-studio/Axuryn-Studio-<version>-x64-Setup.exe.bl
 /opt/axuryn-update-server
 ```
 
-5. Deploy this repository through Hostinger or start it manually once. The compose project creates the shared `caddy_proxy` network automatically:
+5. Deploy this repository through Hostinger or start it manually once. The compose project builds a small Caddy image with the internal `Caddyfile` baked in, so Hostinger does not need to mount that file separately. It also creates the shared `caddy_proxy` network automatically:
 
 ```bash
 cd /opt/axuryn-update-server
@@ -105,6 +105,14 @@ Then upload the generated artifacts to the VPS. From this workspace on Windows:
 ```powershell
 .\scripts\upload-release.ps1 -SshTarget root@updates.axuryn.de
 ```
+
+By default, the upload script copies files into Hostinger's compose project path:
+
+```text
+/docker/axuryn-update-server/artifacts/axuryn-studio
+```
+
+If you deploy the update server somewhere else, pass `-RemoteDir` explicitly.
 
 The script reads `..\Axuryn-Studio\release\latest.yml`, detects the installer filename, and uploads exactly these files:
 

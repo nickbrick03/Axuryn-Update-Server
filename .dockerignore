@@ -1,0 +1,8 @@
+.git
+.gitignore
+.env
+artifacts/*
+!artifacts/axuryn-studio/.gitkeep
+README.md
+Axuryn-Update-Server.code-workspace
+scripts

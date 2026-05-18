@@ -1,7 +1,7 @@
 param(
     [string]$ReleaseDir = "..\Axuryn-Studio\release",
     [string]$SshTarget = "root@updates.axuryn.de",
-    [string]$RemoteDir = "/opt/axuryn-update-server/artifacts/axuryn-studio"
+    [string]$RemoteDir = "/docker/axuryn-update-server/artifacts/axuryn-studio"
 )
 
 $ErrorActionPreference = "Stop"

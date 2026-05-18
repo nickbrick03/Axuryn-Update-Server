@@ -1,6 +1,9 @@
 services:
   update-server:
-    image: caddy:2-alpine
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: axuryn-update-server:latest
     container_name: axuryn-update-server
     restart: unless-stopped
     expose:
@@ -8,7 +11,6 @@ services:
     ports:
       - "127.0.0.1:8088:8080"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./artifacts:/srv/updates:ro
       - caddy_data:/data
       - caddy_config:/config

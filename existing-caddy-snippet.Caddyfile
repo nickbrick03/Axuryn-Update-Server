@@ -1,0 +1,4 @@
+updates.axuryn.de {
+    encode zstd gzip
+    reverse_proxy axuryn-update-server:8080
+}

@@ -1,0 +1,25 @@
+services:
+  update-server:
+    image: caddy:2-alpine
+    container_name: axuryn-update-server
+    restart: unless-stopped
+    expose:
+      - "8080"
+    ports:
+      - "127.0.0.1:8088:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./artifacts:/srv/updates:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - caddy_proxy
+
+networks:
+  caddy_proxy:
+    external: true
+    name: ${CADDY_NETWORK:-caddy_proxy}
+
+volumes:
+  caddy_data:
+  caddy_config:

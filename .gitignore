@@ -1,0 +1,3 @@
+artifacts/axuryn-studio/*
+!artifacts/axuryn-studio/.gitkeep
+.env
